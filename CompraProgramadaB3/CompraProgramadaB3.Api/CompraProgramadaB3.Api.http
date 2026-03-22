@@ -1,0 +1,6 @@
+@CompraProgramadaB3.Api_HostAddress = http://localhost:5119
+
+GET {{CompraProgramadaB3.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

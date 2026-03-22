@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/Itens de Solução/">
+    <File Path="docker-compose.yml" />
+  </Folder>
+  <Project Path="CompraProgramadaB3.Api/CompraProgramadaB3.Api.csproj" Id="9ee2b2cb-db57-4255-bf76-da28f3448e85" />
+  <Project Path="CompraProgramadaB3.Application/CompraProgramadaB3.Application.csproj" Id="e6c46e6e-927a-4d64-8943-37d380d7b3c7" />
+  <Project Path="CompraProgramadaB3.Domain/CompraProgramadaB3.Domain.csproj" Id="9220ab46-a0ee-4b44-8e87-85b0ea6337de" />
+  <Project Path="CompraProgramadaB3.Infrastructure/CompraProgramadaB3.Infrastructure.csproj" Id="7858977b-232c-498d-b818-95bb8c819359" />
+</Solution>
