@@ -1,0 +1,295 @@
+<div class="min-h-screen flex flex-col font-sans transition-colors duration-300"
+     [class.bg-slate-50]="!isDarkMode" [class.bg-slate-900]="isDarkMode">
+
+  <header class="p-4 shadow-md sticky top-0 z-50 transition-colors"
+          [class.bg-[#EC7000]]="!isDarkMode" [class.bg-slate-800]="isDarkMode">
+    <div class="w-full max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="bg-white text-[#EC7000] font-extrabold p-2 px-3 rounded-lg text-lg shadow">B3</div>
+        <h1 class="text-xl font-extrabold text-white tracking-wide">Portal do Investidor</h1>
+      </div>
+
+      <div class="flex items-center gap-6">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-semibold text-white uppercase opacity-80">{{ isDarkMode ? 'Dark' : 'Light' }}</span>
+          <label class="switch">
+            <input type="checkbox" (change)="toggleDarkMode()" [checked]="isDarkMode">
+            <span class="slider round"></span>
+          </label>
+        </div>
+        <button (click)="fazerLogout()" class="bg-white hover:bg-slate-100 text-[#EC7000] text-sm font-bold py-2 px-5 rounded-md shadow transition-colors flex items-center gap-2">
+          <span>🚪</span> Sair
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 w-full max-w-7xl mx-auto p-6 lg:p-10 animate-fade-in">
+    
+    <div *ngIf="carregando" class="text-center py-20">
+      <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-[#EC7000] mx-auto mb-4"></div>
+      <p class="font-bold" [class.text-slate-500]="!isDarkMode" [class.text-slate-400]="isDarkMode">Sincronizando com a B3...</p>
+    </div>
+
+    <div *ngIf="!carregando && dadosCarteira">
+      
+      <div class="mb-8 flex justify-between items-center">
+        <div>
+          <h2 class="text-3xl font-extrabold" [class.text-[#002D5A]]="!isDarkMode" [class.text-white]="isDarkMode">
+            Olá, {{ dadosCarteira.nomeCliente }}
+          </h2>
+          <p class="text-sm mt-1" [class.text-slate-500]="!isDarkMode" [class.text-slate-400]="isDarkMode">
+            Acompanhe o rendimento da sua carteira automatizada.
+          </p>
+        </div>
+        
+        <div class="flex gap-4">
+           <button (click)="sairDoProduto()" class="bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-sm font-bold py-2 px-4 rounded-md transition-colors flex items-center gap-2">
+            Cancelar Assinatura
+          </button>
+        </div>
+      </div>
+
+      <div class="flex border-b mb-6" [class.border-slate-200]="!isDarkMode" [class.border-slate-700]="isDarkMode">
+        <button (click)="abaAtual = 'CARTEIRA'" 
+                [class]="abaAtual === 'CARTEIRA' ? 'border-[#EC7000] text-[#EC7000] border-b-2 font-bold' : (isDarkMode ? 'text-slate-400 hover:text-slate-200' : 'text-slate-500 hover:text-slate-800')" 
+                class="py-4 px-6 text-sm transition-all focus:outline-none">
+          Visão Geral
+        </button>
+
+        <button (click)="abaAtual = 'EXTRATO'" 
+                [class]="abaAtual === 'EXTRATO' ? 'border-[#EC7000] text-[#EC7000] border-b-2 font-bold' : (isDarkMode ? 'text-slate-400 hover:text-slate-200' : 'text-slate-500 hover:text-slate-800')" 
+                class="py-4 px-6 text-sm transition-all focus:outline-none">
+          Meu Extrato
+        </button>
+        
+        <button *ngIf="dadosCarteira.estrategia === 'PERSONALIZADA'" 
+                (click)="abaAtual = 'VIP'" 
+                [class]="abaAtual === 'VIP' ? 'border-[#EC7000] text-[#EC7000] border-b-2 font-bold' : (isDarkMode ? 'text-slate-400 hover:text-slate-200' : 'text-slate-500 hover:text-slate-800')" 
+                class="py-4 px-6 text-sm transition-all focus:outline-none flex items-center gap-2">
+          Minha Estratégia VIP <span class="bg-[#002D5A] text-white text-[10px] px-2 py-0.5 rounded-full">Exclusivo</span>
+        </button>
+      </div>
+
+      <div *ngIf="abaAtual === 'CARTEIRA'" class="animate-fade-in">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+          
+          <div class="rounded-2xl p-6 shadow-lg border-l-8 border-[#EC7000] transition-colors"
+               [class.bg-white]="!isDarkMode" [class.bg-slate-800]="isDarkMode">
+            <p class="text-sm font-bold uppercase tracking-widest mb-2" [class.text-slate-400]="!isDarkMode" [class.text-slate-500]="isDarkMode">Patrimônio Investido</p>
+            <h3 class="text-4xl font-extrabold text-[#EC7000]">{{ patrimonioTotal | currency:'BRL' }}</h3>
+          </div>
+
+          <div class="rounded-2xl p-6 shadow-md transition-colors"
+               [class.bg-white]="!isDarkMode" [class.bg-slate-800]="isDarkMode">
+            <p class="text-sm font-bold uppercase tracking-widest mb-2" [class.text-slate-400]="!isDarkMode" [class.text-slate-500]="isDarkMode">Aporte Mensal Motor</p>
+            <h3 class="text-2xl font-bold" [class.text-slate-800]="!isDarkMode" [class.text-white]="isDarkMode">{{ dadosCarteira.aporteMensal | currency:'BRL' }}</h3>
+          </div>
+
+          <div class="rounded-2xl p-6 shadow-md flex flex-col justify-center items-start transition-colors"
+               [class.bg-white]="!isDarkMode" [class.bg-slate-800]="isDarkMode">
+            <p class="text-sm font-bold uppercase tracking-widest mb-2" [class.text-slate-400]="!isDarkMode" [class.text-slate-500]="isDarkMode">Estratégia Ativa</p>
+            <span [class]="dadosCarteira.estrategia === 'PERSONALIZADA' ? 'bg-[#002D5A] text-white' : 'bg-slate-200 text-slate-700'" 
+                  class="px-4 py-2 rounded-lg text-sm font-black tracking-widest shadow-inner">
+              {{ dadosCarteira.estrategia === 'PERSONALIZADA' ? 'VIP EXCLUSIVA' : 'PADRÃO (GLOBAL)' }}
+            </span>
+          </div>
+        </div>
+
+        <div class="rounded-2xl shadow-xl overflow-hidden transition-colors"
+             [class.bg-white]="!isDarkMode" [class.bg-slate-800]="isDarkMode">
+          <div class="p-6 border-b flex justify-between items-center" [class.border-slate-100]="!isDarkMode" [class.border-slate-700]="isDarkMode">
+            <h3 class="text-xl font-bold" [class.text-slate-800]="!isDarkMode" [class.text-white]="isDarkMode">Meus Ativos na B3</h3>
+            <div class="flex gap-3">
+              <button (click)="rebalancearCarteira()" class="bg-blue-50 text-blue-600 hover:bg-blue-100 px-4 py-2 rounded-lg text-sm font-bold transition-colors">
+                🔄 Rebalancear 
+              </button>
+            </div>
+          </div>
+          
+          <div class="overflow-x-auto">
+            <table class="w-full text-left">
+              <thead class="text-xs uppercase font-extrabold" [class.bg-slate-50]="!isDarkMode" [class.text-slate-500]="!isDarkMode" [class.bg-slate-900]="isDarkMode" [class.text-slate-400]="isDarkMode">
+                <tr>
+                  <th class="py-5 px-6">Ativo</th>
+                  <th class="py-5 px-6 text-right">Quantidade</th>
+                  <th class="py-5 px-6 text-right">Preço Médio</th>
+                  <th class="py-5 px-6 text-right">Total Posicionado</th>
+                  <th class="py-5 px-6 text-center">Ação</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let ativo of dadosCarteira.ativos" class="border-b transition-colors" [class.border-slate-50]="!isDarkMode" [class.hover:bg-slate-50]="!isDarkMode" [class.border-slate-700]="isDarkMode" [class.hover:bg-slate-700]="isDarkMode">
+                  <td class="py-5 px-6">
+                    <span class="bg-blue-100 text-blue-900 dark:bg-blue-900 dark:text-blue-100 px-3 py-1.5 rounded-md text-sm font-black shadow-sm">{{ ativo.ticker || ativo.Ticker }}</span>
+                  </td>
+                  <td class="py-5 px-6 text-right font-medium" [class.text-slate-700]="!isDarkMode" [class.text-slate-300]="isDarkMode">
+                    {{ ativo.quantidade || ativo.Quantidade }}
+                  </td>
+                  <td class="py-5 px-6 text-right text-sm font-mono" [class.text-slate-500]="!isDarkMode" [class.text-slate-400]="isDarkMode">
+                    {{ (ativo.precoMedio || ativo.PrecoMedio) | currency:'BRL' }}
+                  </td>
+                  <td class="py-5 px-6 text-right font-bold text-green-600 dark:text-green-400">
+                    {{ (ativo.totalInvestido || ativo.TotalInvestido) | currency:'BRL' }}
+                  </td>
+                  <td class="py-5 px-6 text-center">
+                     <button (click)="venderAtivo(ativo)" class="text-xs font-bold text-red-500 hover:bg-red-50 dark:hover:bg-slate-700 px-3 py-1.5 rounded-md transition-colors">
+                       Vender
+                     </button>
+                  </td>
+                </tr>
+
+                <tr *ngIf="!dadosCarteira.ativos || dadosCarteira.ativos.length === 0">
+                  <td colspan="5" class="py-12 text-center">
+                    <span class="text-4xl block mb-3 opacity-50">🛒</span>
+                    <p class="font-bold" [class.text-slate-500]="!isDarkMode" [class.text-slate-400]="isDarkMode">Sua carteira ainda está vazia.</p>
+                    <p class="text-sm opacity-70 mt-1" [class.text-slate-500]="!isDarkMode" [class.text-slate-400]="isDarkMode">Aguarde a próxima execução do Motor de Compras.</p>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="abaAtual === 'EXTRATO'" class="animate-fade-in">
+        <div class="rounded-2xl shadow-xl overflow-hidden transition-colors border"
+             [class.bg-white]="!isDarkMode" [class.bg-slate-800]="isDarkMode"
+             [class.border-slate-200]="!isDarkMode" [class.border-slate-700]="isDarkMode">
+          
+          <div class="p-6 border-b flex justify-between items-center" [class.border-slate-100]="!isDarkMode" [class.border-slate-700]="isDarkMode">
+            <div>
+              <h3 class="text-xl font-bold" [class.text-slate-800]="!isDarkMode" [class.text-white]="isDarkMode">Meu Histórico de Execuções</h3>
+              <p class="text-sm mt-1" [class.text-slate-500]="!isDarkMode" [class.text-slate-400]="isDarkMode">
+                 Todas as operações geradas pelo Motor e vendas manuais.
+              </p>
+            </div>
+            <button (click)="carregarExtrato(dadosCarteira.clienteId)" class="text-sm bg-slate-100 dark:bg-slate-700 dark:text-white p-2 px-4 rounded font-bold hover:bg-slate-200">🔄 Atualizar</button>
+          </div>
+          
+          <div class="overflow-x-auto">
+            <table class="w-full text-left">
+              <thead class="text-xs uppercase font-extrabold" [class.bg-slate-50]="!isDarkMode" [class.text-slate-500]="!isDarkMode" [class.bg-slate-900]="isDarkMode" [class.text-slate-400]="isDarkMode">
+                <tr>
+                  <th class="py-5 px-6">Data</th>
+                  <th class="py-5 px-6">Operação</th>
+                  <th class="py-5 px-6">Ativo</th>
+                  <th class="py-5 px-6 text-right">Quantidade</th>
+                  <th class="py-5 px-6 text-right">Preço Médio Exec.</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let op of extratoHistorico" class="border-b transition-colors" [class.border-slate-50]="!isDarkMode" [class.hover:bg-slate-50]="!isDarkMode" [class.border-slate-700]="isDarkMode" [class.hover:bg-slate-700]="isDarkMode">
+                  <td class="py-5 px-6 text-sm" [class.text-slate-600]="!isDarkMode" [class.text-slate-400]="isDarkMode">
+                    {{ (op.dataExecucao || op.DataExecucao) | date:'dd/MM/yyyy HH:mm' }}
+                  </td>
+                  <td class="py-5 px-6">
+                    <span [class]="(op.operacao || op.Operacao) === 'COMPRA' ? 'bg-green-100 text-green-800 border-green-200' : 'bg-red-100 text-red-800 border-red-200'" 
+                          class="px-2 py-1 rounded text-[10px] font-bold tracking-wider border shadow-sm">
+                      {{ op.operacao || op.Operacao }}
+                    </span>
+                  </td>
+                  <td class="py-5 px-6">
+                    <span class="font-black" [class.text-slate-800]="!isDarkMode" [class.text-slate-300]="isDarkMode">{{ op.ticker || op.Ticker }}</span>
+                  </td>
+                  <td class="py-5 px-6 text-right font-medium" [class.text-slate-700]="!isDarkMode" [class.text-slate-300]="isDarkMode">
+                    {{ op.quantidade || op.Quantidade }}
+                  </td>
+                  <td class="py-5 px-6 text-right text-sm font-mono" [class.text-slate-500]="!isDarkMode" [class.text-slate-400]="isDarkMode">
+                    {{ (op.preco || op.Preco) | currency:'BRL' }}
+                  </td>
+                </tr>
+
+                <tr *ngIf="extratoHistorico.length === 0">
+                  <td colspan="5" class="py-12 text-center">
+                    <p class="font-bold" [class.text-slate-500]="!isDarkMode" [class.text-slate-400]="isDarkMode">Nenhuma operação realizada ainda.</p>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="abaAtual === 'VIP'" class="animate-fade-in">
+         <div class="rounded-2xl shadow-xl p-8 transition-colors border"
+             [class.bg-white]="!isDarkMode" [class.bg-slate-800]="isDarkMode"
+             [class.border-slate-200]="!isDarkMode" [class.border-slate-700]="isDarkMode">
+             
+             <div class="mb-6">
+                <h3 class="text-xl font-bold" [class.text-slate-800]="!isDarkMode" [class.text-white]="isDarkMode">Montar Cesta VIP</h3>
+                <p class="text-sm mt-1" [class.text-slate-500]="!isDarkMode" [class.text-slate-400]="isDarkMode">
+                   Defina quais ativos o Motor B3 comprará para você nos próximos ciclos.
+                </p>
+             </div>
+
+             <div class="space-y-4">
+                <div *ngFor="let item of itensCestaVip; let i = index" class="flex gap-4 items-center border-b pb-4" [class.border-slate-100]="!isDarkMode" [class.border-slate-700]="isDarkMode">
+                  
+                  <div class="w-1/2">
+                    <label class="block text-xs font-semibold mb-1" [class.text-slate-500]="!isDarkMode" [class.text-slate-400]="isDarkMode">Ticker da Ação</label>
+                    <select [(ngModel)]="item.ticker" class="w-full border p-3 rounded-lg outline-none focus:ring-2 focus:ring-[#002D5A] font-bold"
+                            [class.bg-white]="!isDarkMode" [class.bg-slate-700]="isDarkMode" 
+                            [class.text-slate-800]="!isDarkMode" [class.text-white]="isDarkMode" 
+                            [class.border-slate-300]="!isDarkMode" [class.border-slate-600]="isDarkMode">
+                      <option value="" disabled selected>Selecione um Ativo</option>
+                      <option *ngFor="let ativo of listaAtivos" [value]="ativo.ticker">{{ ativo.ticker }} - {{ ativo.nomePregao }}</option>
+                    </select>
+                  </div>
+                  
+                  <div class="w-1/3">
+                    <label class="block text-xs font-semibold mb-1" [class.text-slate-500]="!isDarkMode" [class.text-slate-400]="isDarkMode">Alocação (%)</label>
+                    <div class="relative">
+                      <input type="number" [(ngModel)]="item.percentual" min="5" max="100"
+                             class="w-full border p-3 pr-8 rounded-lg outline-none focus:ring-2 focus:ring-[#002D5A] text-right font-mono"
+                             [class.bg-white]="!isDarkMode" [class.bg-slate-700]="isDarkMode" 
+                             [class.text-slate-800]="!isDarkMode" [class.text-white]="isDarkMode" 
+                             [class.border-slate-300]="!isDarkMode" [class.border-slate-600]="isDarkMode">
+                      <span class="absolute right-3 top-3 font-bold opacity-50">%</span>
+                    </div>
+                  </div>
+                  
+                  <button (click)="removerAtivoVip(i)" class="mt-5 p-2 rounded-full text-red-500 hover:bg-red-50 dark:hover:bg-slate-700 transition-colors">
+                    🗑️
+                  </button>
+                </div>
+                
+                <div class="flex flex-col gap-3 mt-6 pt-4 border-t" [class.border-slate-100]="!isDarkMode" [class.border-slate-700]="isDarkMode">
+                   <div class="flex justify-between items-center w-full">
+                     <div class="flex items-center gap-4">
+                       <button (click)="adicionarAtivoVip()" class="text-sm font-bold text-blue-600 dark:text-blue-400 flex items-center gap-1">
+                          <span class="bg-blue-100 dark:bg-blue-900 rounded-full w-5 h-5 flex items-center justify-center">+</span> 
+                          Adicionar Ativo
+                       </button>
+                       
+                       <div class="flex items-center gap-2 ml-6 bg-slate-50 dark:bg-slate-900 px-4 py-2 rounded-lg border" [class.border-slate-200]="!isDarkMode" [class.border-slate-700]="isDarkMode">
+                          <span class="text-xs font-bold uppercase" [class.text-slate-500]="!isDarkMode" [class.text-slate-400]="isDarkMode">Total:</span>
+                          <span class="font-black text-xl" 
+                                [class.text-green-600]="calcularTotalVip() === 100" 
+                                [class.text-red-500]="calcularTotalVip() !== 100">
+                            {{ calcularTotalVip() }}%
+                          </span>
+                       </div>
+                     </div>
+  
+                     <button (click)="salvarMinhaCestaVIP()" 
+                             [disabled]="calcularTotalVip() !== 100 || itensCestaVip.length < 5 || temPesoAbaixoMinimo() || temAtivoVazioVIP() || carregando" 
+                             class="bg-[#002D5A] hover:bg-blue-900 text-white font-bold py-3 px-8 rounded-lg shadow-md transition-all disabled:opacity-50 disabled:cursor-not-allowed">
+                       {{ carregando ? 'Salvando...' : 'Salvar Minha Estratégia' }}
+                     </button>
+                   </div>
+                   <div class="flex justify-end text-xs font-bold text-red-500 text-right">
+                      <span *ngIf="calcularTotalVip() !== 100">A soma deve ser 100%. </span>
+                      <span *ngIf="itensCestaVip.length < 5" class="ml-2">Mínimo de 5 ativos. </span>
+                      <span *ngIf="temPesoAbaixoMinimo()" class="ml-2">O peso mínimo é 5%. </span>
+                      <span *ngIf="temAtivoVazioVIP()" class="ml-2">Preencha todos os ativos.</span>
+                   </div>
+                </div>
+
+             </div>
+         </div>
+      </div>
+
+    </div>
+  </main>
+</div>

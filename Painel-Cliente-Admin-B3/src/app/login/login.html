@@ -1,0 +1,103 @@
+<div class="min-h-screen flex items-center justify-center p-4 animate-fade-in font-sans relative transition-colors duration-300"
+     [class.bg-slate-100]="!isDarkMode" [class.bg-slate-900]="isDarkMode">
+  
+  <div class="absolute top-6 right-8 flex items-center gap-4">
+    <span class="text-xs font-semibold uppercase tracking-tighter" [class.text-slate-400]="!isDarkMode" [class.text-slate-300]="isDarkMode">{{ isDarkMode ? 'Dark' : 'Light' }}</span>
+    <label class="switch">
+      <input type="checkbox" (change)="toggleDarkMode()" [checked]="isDarkMode">
+      <span class="slider round"></span>
+    </label>
+  </div>
+
+  <div class="rounded-2xl shadow-2xl w-full max-w-md overflow-hidden transition-colors duration-300"
+       [class.bg-white]="!isDarkMode" [class.bg-slate-800]="isDarkMode">
+    
+    <div class="bg-[#002D5A] p-8 text-center">
+      <div class="bg-[#EC7000] text-white font-bold p-3 rounded-xl text-3xl shadow-inner inline-block mb-4">B3</div>
+      <h2 class="text-2xl font-extrabold text-white">Itaú Corretora</h2>
+      <p class="text-blue-200 text-sm mt-1">Plataforma de Compra Programada</p>
+    </div>
+
+    <div class="flex border-b" [class.border-slate-200]="!isDarkMode" [class.border-slate-700]="isDarkMode">
+      <button (click)="abaLogin = 'ENTRAR'" 
+              [class]="abaLogin === 'ENTRAR' ? (isDarkMode ? 'border-[#EC7000] text-white border-b-2 font-bold' : 'border-[#EC7000] text-[#002D5A] border-b-2 font-bold') : (isDarkMode ? 'text-slate-400 hover:bg-slate-700' : 'text-slate-500 hover:bg-slate-50')" 
+              class="w-1/2 py-4 text-sm transition-all">
+        Acessar Conta
+      </button>
+      <button (click)="abaLogin = 'CADASTRAR'" 
+              [class]="abaLogin === 'CADASTRAR' ? (isDarkMode ? 'border-[#EC7000] text-white border-b-2 font-bold' : 'border-[#EC7000] text-[#002D5A] border-b-2 font-bold') : (isDarkMode ? 'text-slate-400 hover:bg-slate-700' : 'text-slate-500 hover:bg-slate-50')" 
+              class="w-1/2 py-4 text-sm transition-all">
+        Criar Conta
+      </button>
+    </div>
+
+    <div *ngIf="abaLogin === 'ENTRAR'" class="p-8 space-y-5 animate-fade-in">
+      
+      <div class="flex gap-2 p-1 rounded-lg" [class.bg-slate-100]="!isDarkMode" [class.bg-slate-700]="isDarkMode">
+        <button (click)="perfilSelecionado = 'CLIENTE'" 
+                [class]="perfilSelecionado === 'CLIENTE' ? (isDarkMode ? 'bg-slate-600 text-white shadow-sm' : 'bg-white shadow-sm text-[#002D5A]') : (isDarkMode ? 'text-slate-400' : 'text-slate-500 hover:text-slate-700')"
+                class="flex-1 py-2 text-xs font-bold rounded-md transition-all">
+          CLIENTE
+        </button>
+        <button (click)="perfilSelecionado = 'GESTOR'" 
+                [class]="perfilSelecionado === 'GESTOR' ? 'bg-[#002D5A] text-white shadow-sm' : (isDarkMode ? 'text-slate-400' : 'text-slate-500 hover:text-slate-700')"
+                class="flex-1 py-2 text-xs font-bold rounded-md transition-all">
+          GESTOR
+        </button>
+      </div>
+
+      <div>
+        <label class="block text-sm font-semibold mb-1" [class.text-slate-700]="!isDarkMode" [class.text-slate-300]="isDarkMode">CPF ou Usuário</label>
+        <input type="text" [(ngModel)]="loginCpf" placeholder="Ex: admin" 
+               class="w-full border p-3 rounded-lg outline-none focus:ring-2 focus:ring-[#002D5A]"
+               [class.bg-white]="!isDarkMode" [class.bg-slate-700]="isDarkMode" [class.text-white]="isDarkMode" [class.border-slate-600]="isDarkMode">
+      </div>
+      <div>
+        <label class="block text-sm font-semibold mb-1" [class.text-slate-700]="!isDarkMode" [class.text-slate-300]="isDarkMode">Senha</label>
+        <input type="password" [(ngModel)]="loginSenha" 
+               class="w-full border p-3 rounded-lg outline-none focus:ring-2 focus:ring-[#002D5A]"
+               [class.bg-white]="!isDarkMode" [class.bg-slate-700]="isDarkMode" [class.text-white]="isDarkMode" [class.border-slate-600]="isDarkMode">
+      </div>
+      <button (click)="fazerLogin()" [disabled]="carregandoAuth" 
+              [class]="perfilSelecionado === 'GESTOR' ? 'bg-[#002D5A] hover:bg-blue-900' : 'bg-[#EC7000] hover:bg-[#E06000]'"
+              class="w-full text-white font-bold py-3.5 rounded-lg shadow-md transition-all mt-4 disabled:bg-slate-400">
+        {{ carregandoAuth ? 'Autenticando...' : 'Entrar na Plataforma' }}
+      </button>
+    </div>
+
+    <div *ngIf="abaLogin === 'CADASTRAR'" class="p-8 space-y-4 animate-fade-in max-h-[60vh] overflow-y-auto">
+      <div>
+        <label class="block text-xs font-semibold mb-1" [class.text-slate-700]="!isDarkMode" [class.text-slate-300]="isDarkMode">Nome Completo</label>
+        <input type="text" [(ngModel)]="cadastroForm.nome" class="w-full border p-2.5 rounded-lg outline-none focus:ring-2 focus:ring-[#002D5A]" [class.bg-white]="!isDarkMode" [class.bg-slate-700]="isDarkMode" [class.text-white]="isDarkMode" [class.border-slate-600]="isDarkMode">
+      </div>
+      <div>
+        <label class="block text-xs font-semibold mb-1" [class.text-slate-700]="!isDarkMode" [class.text-slate-300]="isDarkMode">CPF</label>
+        <input type="text" [(ngModel)]="cadastroForm.cpf" class="w-full border p-2.5 rounded-lg outline-none focus:ring-2 focus:ring-[#002D5A]" [class.bg-white]="!isDarkMode" [class.bg-slate-700]="isDarkMode" [class.text-white]="isDarkMode" [class.border-slate-600]="isDarkMode">
+      </div>
+      <div>
+        <label class="block text-xs font-semibold mb-1" [class.text-slate-700]="!isDarkMode" [class.text-slate-300]="isDarkMode">Email</label>
+        <input type="email" [(ngModel)]="cadastroForm.email" class="w-full border p-2.5 rounded-lg outline-none focus:ring-2 focus:ring-[#002D5A]" [class.bg-white]="!isDarkMode" [class.bg-slate-700]="isDarkMode" [class.text-white]="isDarkMode" [class.border-slate-600]="isDarkMode">
+      </div>
+      <div>
+        <label class="block text-xs font-semibold mb-1" [class.text-slate-700]="!isDarkMode" [class.text-slate-300]="isDarkMode">Criar Senha</label>
+        <input type="password" [(ngModel)]="cadastroForm.senha" class="w-full border p-2.5 rounded-lg outline-none focus:ring-2 focus:ring-[#002D5A]" [class.bg-white]="!isDarkMode" [class.bg-slate-700]="isDarkMode" [class.text-white]="isDarkMode" [class.border-slate-600]="isDarkMode">
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold mb-1" [class.text-slate-700]="!isDarkMode" [class.text-slate-300]="isDarkMode">Aporte Mensal (R$)</label>
+          <input type="number" [(ngModel)]="cadastroForm.valorMensal" class="w-full border p-2.5 rounded-lg outline-none focus:ring-2 focus:ring-[#002D5A] text-right" [class.bg-white]="!isDarkMode" [class.bg-slate-700]="isDarkMode" [class.text-white]="isDarkMode" [class.border-slate-600]="isDarkMode">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1" [class.text-slate-700]="!isDarkMode" [class.text-slate-300]="isDarkMode">Estratégia</label>
+          <select [(ngModel)]="cadastroForm.tipoCesta" class="w-full border p-2.5 rounded-lg outline-none focus:ring-2 focus:ring-[#002D5A]" [class.bg-white]="!isDarkMode" [class.bg-slate-700]="isDarkMode" [class.text-white]="isDarkMode" [class.border-slate-600]="isDarkMode">
+            <option value="PADRAO">Padrão</option><option value="PERSONALIZADA">VIP</option>
+          </select>
+        </div>
+      </div>
+      <button (click)="fazerCadastro()" [disabled]="carregandoAuth" class="w-full bg-[#002D5A] hover:bg-[#001f3f] disabled:bg-slate-400 text-white font-bold py-3 rounded-lg shadow-md transition-all mt-4">
+        {{ carregandoAuth ? 'Criando Conta...' : 'Abrir Conta na Corretora' }}
+      </button>
+    </div>
+
+  </div>
+</div>

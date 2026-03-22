@@ -1,0 +1,179 @@
+<div class="flex flex-col min-h-screen animate-fade-in font-sans transition-colors duration-300">
+  
+  <header class="bg-[#002D5A] text-white p-3 shadow-md sticky top-0 z-50">
+    <div class="w-full mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="bg-orange-500 text-white font-bold p-3 rounded-md text-xl shadow-inner">B3</div>
+        <div>
+          <h1 class="text-xl font-extrabold tracking-wide">Motor B3</h1>
+          <p class="text-xs text-blue-300 font-normal">Painel de Operações Administrativas</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-4 ml-auto mr-6">
+        <span class="text-xs font-semibold text-blue-300 uppercase tracking-tighter">{{ isDarkMode ? 'Dark' : 'Light' }}</span>
+        <label class="switch">
+          <input type="checkbox" (change)="toggleDarkMode()" [checked]="isDarkMode">
+          <span class="slider round"></span>
+        </label>
+      </div>
+      <button (click)="fazerLogout()" class="bg-red-600 hover:bg-red-700 text-white text-sm font-semibold py-2.5 px-6 rounded-md shadow transition-colors flex items-center gap-2">
+        <span>🚪</span> Sair
+      </button>
+    </div>
+  </header>
+
+  <div class="flex flex-1">
+    <aside class="w-72 bg-white p-6 shadow-sm border-r border-slate-200 sticky top-[77px] h-[calc(100vh-77px)] overflow-y-auto">
+      <div class="mb-8 border-b pb-4"><span class="text-sm font-bold text-slate-500 uppercase tracking-widest">Módulos</span></div>
+      <nav class="space-y-3">
+        <a (click)="mudarModulo('Config. Cesta')" [class]="moduloAtivo === 'Config. Cesta' ? 'bg-blue-50 text-[#002D5A] border-l-4 border-blue-600 font-semibold' : 'text-slate-600'" class="cursor-pointer py-3 px-4 rounded-lg flex items-center gap-3 transition-all hover:bg-slate-50"><span>⚙️</span> Config. Cesta</a>
+        <a (click)="mudarModulo('Relatórios')" [class]="moduloAtivo === 'Relatórios' ? 'bg-blue-50 text-[#002D5A] border-l-4 border-blue-600 font-semibold' : 'text-slate-600'" class="cursor-pointer py-3 px-4 rounded-lg flex items-center gap-3 transition-all hover:bg-slate-50"><span>📋</span> Relatórios</a>
+        <a (click)="mudarModulo('Clientes')" [class]="moduloAtivo === 'Clientes' ? 'bg-blue-50 text-[#002D5A] border-l-4 border-blue-600 font-semibold' : 'text-slate-600'" class="cursor-pointer py-3 px-4 rounded-lg flex items-center gap-3 transition-all hover:bg-slate-50"><span>👥</span> Clientes</a>
+      </nav>
+    </aside>
+
+    <main class="flex-1 p-8 xl:p-12">
+      <div class="mb-10 pb-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <p class="text-sm text-slate-500">Dashboard / {{ moduloAtivo }}</p>
+          <h2 class="text-3xl font-extrabold text-[#002D5A] mt-1">{{ moduloAtivo === 'Config. Cesta' ? 'Gestão da Cesta de Investimentos' : (moduloAtivo === 'Relatórios' ? 'Relatórios de Execução' : 'Gestão de Clientes') }}</h2>
+        </div>
+        <button *ngIf="moduloAtivo === 'Config. Cesta'" (click)="sincronizarBaseB3()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold py-2 px-4 rounded shadow transition-all flex items-center gap-2">🔄 Sincronizar Base B3</button>
+      </div>
+
+      <div *ngIf="moduloAtivo === 'Config. Cesta'" class="animate-fade-in">
+        <div class="flex gap-4 mb-6">
+          <button (click)="mudarSubModulo('Padrão')" [class]="subModuloCesta === 'Padrão' ? 'bg-[#002D5A] text-white shadow-lg' : 'bg-slate-100 text-slate-600'" class="px-6 py-2 rounded-full text-sm font-bold transition-all">Estratégia Padrão (Global)</button>
+          <button (click)="mudarSubModulo('Personalizada')" [class]="subModuloCesta === 'Personalizada' ? 'bg-[#002D5A] text-white shadow-lg' : 'bg-slate-100 text-slate-600'" class="px-6 py-2 rounded-full text-sm font-bold transition-all">Cestas Personalizadas (VIP)</button>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <div class="lg:col-span-2">
+            <section *ngIf="subModuloCesta === 'Padrão'" class="bg-white rounded-xl shadow-lg border border-slate-200 p-8 h-full">
+              <h3 class="text-xl font-bold text-slate-900 mb-6">Nova Cesta de Investimentos</h3>
+              <div class="space-y-6">
+                <input type="text" [(ngModel)]="nomeEstrategia" placeholder="Ex: Top 5 Dividendos" class="w-full border p-3 rounded-md outline-none focus:ring-2 focus:ring-blue-500">
+                <div class="space-y-4">
+                  <div *ngFor="let item of novosItens; let i = index" class="flex gap-4 items-center border-b pb-3">
+                    <select [(ngModel)]="item.ticker" class="w-1/2 border rounded-md p-3 text-slate-700"><option value="" disabled selected>Selecione um Ativo</option><option *ngFor="let ativo of listaAtivos" [value]="ativo.ticker">{{ ativo.ticker }} - {{ ativo.nomePregao }}</option></select>
+                    <input type="number" [(ngModel)]="item.percentual" class="w-1/3 border rounded-md p-3 text-right">
+                  </div>
+                </div>
+                <div class="bg-slate-50 p-6 flex flex-col gap-3 rounded-xl mt-8">
+                  <div class="flex justify-between items-center w-full">
+                    <span [class.text-green-600]="calcularTotal() === 100" [class.text-red-600]="calcularTotal() !== 100" class="font-extrabold text-2xl">{{ calcularTotal() }}%</span>
+                    <button (click)="salvarNovaCesta()" 
+                            [disabled]="calcularTotal() !== 100 || temAtivoVazioPadrao()"
+                            class="bg-[#EC7000] hover:bg-[#E06000] text-white font-bold py-3 px-10 rounded-lg shadow-md transition-all disabled:opacity-50 disabled:cursor-not-allowed">
+                      ✅ Validar e Ativar Cesta
+                    </button>
+                  </div>
+                  <div class="flex justify-end text-xs font-bold text-red-500">
+                    <span *ngIf="calcularTotal() !== 100">A soma deve ser 100%. </span>
+                    <span *ngIf="temAtivoVazioPadrao()" class="ml-2">Todas as 5 ações devem ser preenchidas.</span>
+                  </div>
+                </div>
+              </div>
+            </section>
+            <section *ngIf="subModuloCesta === 'Personalizada'" class="bg-white rounded-xl shadow-lg border border-slate-200 p-8">
+              <h3 class="text-xl font-bold text-slate-900 mb-6">Clientes VIP (Cesta Customizada)</h3>
+              <table class="w-full text-left">
+                <thead class="bg-slate-50 text-slate-500 text-xs uppercase font-bold"><tr><th class="py-4 px-4">Nome</th><th class="py-4 px-4">Valor Mensal</th><th class="py-4 text-center">Ações</th></tr></thead>
+                <tbody><tr *ngFor="let vip of clientesPersonalizados" class="border-b hover:bg-blue-50 transition-colors"><td class="py-4 px-4 font-medium">{{ vip.nome }}</td><td class="py-4 px-4 font-semibold text-slate-700">{{ vip.valorMensal | currency:'BRL' }}</td><td class="py-4 text-center"><button (click)="abrirModalVip(vip)" class="bg-blue-600 text-white text-xs py-1.5 px-4 rounded shadow-sm hover:bg-blue-700 transition-colors">⚙️ Editar Cesta</button></td></tr></tbody>
+              </table>
+            </section>
+          </div>
+          <div class="lg:col-span-1 space-y-8">
+            <section class="bg-white rounded-xl shadow border-l-8 border-blue-600 p-8">
+              <div class="mb-6 flex items-center justify-between"><h3 class="text-xl font-bold text-slate-900">Cesta Ativa</h3><span class="bg-green-100 text-green-800 text-xs font-bold py-1 px-3 rounded-full">ATIVA</span></div>
+              <ul class="space-y-4" *ngIf="cestaAtual"><li *ngFor="let item of cestaAtual.itens" class="flex justify-between items-center text-sm border-b pb-2"><span class="font-extrabold text-slate-800">{{ item.ticker }}</span><span class="bg-blue-100 text-blue-900 py-1 px-3 rounded font-bold">{{ item.percentual * 100 }}%</span></li></ul>
+            </section>
+            <section class="bg-white rounded-xl shadow border-l-8 border-red-600 p-8">
+              <h3 class="text-xl font-bold text-red-900 mb-2">⚠️ Zona de Perigo</h3>
+              <p class="text-xs text-slate-500 mb-6 italic">Disparo manual do motor (Geração de ordens B3).</p>
+              <button (click)="executarMotorManual()" [disabled]="carregando" class="w-full bg-red-600 hover:bg-red-700 disabled:bg-red-300 text-white font-bold py-4 rounded-lg shadow-lg transition-all hover:scale-105">⚡ {{ carregando ? 'Processando...' : 'Forçar Execução Manual' }}</button>
+            </section>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="moduloAtivo === 'Relatórios'" class="bg-white rounded-xl shadow-lg p-8 animate-fade-in">
+        <div class="flex justify-between items-center mb-6"><h3 class="text-xl font-bold text-slate-900">Detalhamento de Distribuição</h3><button (click)="carregarHistorico()" class="text-sm bg-slate-100 p-2 px-4 rounded font-bold hover:bg-slate-200">🔄 Atualizar Dados</button></div>
+        <table class="w-full text-left">
+          <thead class="border-b-2 text-slate-500 text-xs font-bold uppercase"><tr><th class="py-4">Data Execução</th><th class="py-4">Operação</th><th class="py-4">Cliente</th><th class="py-4">Estratégia</th><th class="py-4">Ticker</th><th class="py-4 text-right">Quantidade</th><th class="py-4 text-right">Preço Unit.</th></tr></thead>
+          <tbody>
+            <tr *ngFor="let ordem of listaHistorico" class="border-b hover:bg-slate-50 transition-colors">
+              <td class="py-4 text-sm text-slate-600">{{ (ordem.dataExecucao || ordem.DataExecucao) | date:'dd/MM/yyyy HH:mm' }}</td>
+              <td class="py-4">
+                <span [class]="(ordem.quantidade || ordem.Quantidade) > 0 ? 'bg-green-100 text-green-800 border-green-200' : 'bg-red-100 text-red-800 border-red-200'" 
+                      class="px-2 py-1 rounded text-[10px] font-bold tracking-wider border shadow-sm">
+                  {{ (ordem.quantidade || ordem.Quantidade) > 0 ? 'COMPRA' : 'VENDA' }}
+                </span>
+              </td>
+              <td class="py-4 font-semibold text-slate-800">{{ ordem.nomeCliente || ordem.NomeCliente }}</td>
+              <td class="py-4"><span [class]="(ordem.tipoEstrategia || ordem.TipoEstrategia) === 'VIP' ? 'bg-orange-100 text-orange-800 border border-orange-200' : 'bg-slate-100 text-slate-600'" class="px-2 py-1 rounded text-[10px] font-bold tracking-wider">{{ ordem.tipoEstrategia || ordem.TipoEstrategia }}</span></td>
+              <td class="py-4"><span class="bg-blue-600 text-white px-3 py-1 rounded text-xs font-bold">{{ ordem.ticker || ordem.Ticker }}</span></td>
+              <td class="py-4 text-right font-medium" [class.text-red-600]="(ordem.quantidade || ordem.Quantidade) < 0">
+                 {{ ordem.quantidade || ordem.Quantidade }}
+              </td>
+              <td class="py-4 text-right font-mono text-green-600">{{ (ordem.precoUnitario || ordem.PrecoUnitario) | currency:'BRL' }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div *ngIf="moduloAtivo === 'Clientes'" class="animate-fade-in">
+        <section class="bg-white rounded-xl shadow-lg border border-slate-200 p-8 h-full">
+          <div class="flex justify-between items-center mb-6"><h3 class="text-xl font-bold text-slate-900">Carteira de Clientes Ativos</h3><button (click)="carregarTodosClientes()" class="text-sm bg-slate-100 p-2 px-4 rounded font-bold hover:bg-slate-200">🔄 Atualizar Lista</button></div>
+          <table class="w-full text-left">
+            <thead class="bg-slate-50 text-slate-500 text-xs uppercase font-bold"><tr><th class="py-4 px-4">Cliente</th><th class="py-4 px-4">CPF</th><th class="py-4 px-4">Estratégia</th><th class="py-4 px-4 text-right">Aporte Mensal</th></tr></thead>
+            <tbody>
+              <tr *ngFor="let cliente of listaTodosClientes" class="border-b hover:bg-blue-50 transition-colors">
+                <td class="py-4 px-4"><div class="font-bold text-slate-800">{{ cliente.nome || cliente.Nome }}</div><div class="text-xs text-slate-500">{{ cliente.email || cliente.Email }}</div></td>
+                <td class="py-4 px-4 text-sm font-mono text-slate-600">{{ cliente.cpf || cliente.CPF }}</td>
+                <td class="py-4 px-4"><span [class]="(cliente.tipoCesta || cliente.TipoCesta) === 'PERSONALIZADA' ? 'bg-orange-100 text-orange-800 border border-orange-200' : 'bg-slate-100 text-slate-600'" class="px-2 py-1 rounded text-[10px] font-bold tracking-wider">{{ (cliente.tipoCesta || cliente.TipoCesta) === 'PERSONALIZADA' ? 'VIP' : 'PADRÃO' }}</span></td>
+                <td class="py-4 px-4 text-right font-semibold text-slate-700">{{ (cliente.valorMensal || cliente.ValorMensal) | currency:'BRL' }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div *ngIf="showModalVip" class="fixed inset-0 bg-slate-900 bg-opacity-60 flex items-center justify-center z-[100] animate-fade-in">
+    <div class="bg-white rounded-xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="bg-[#002D5A] text-white p-6 flex justify-between items-center">
+        <div><h3 class="text-xl font-bold">Configurar Estratégia VIP</h3><p class="text-blue-200 text-sm mt-1">Cliente: <span class="font-bold text-white">{{ clienteVipSelecionado?.nome }}</span></p></div>
+        <button (click)="fecharModalVip()" class="text-white hover:text-red-400 text-3xl font-bold leading-none">&times;</button>
+      </div>
+      <div class="p-8 overflow-y-auto flex-1 bg-slate-50">
+        <label class="block text-sm font-semibold text-slate-700 mb-4">Composição da Carteira Exclusiva</label>
+        <div class="space-y-4 bg-white p-6 rounded-lg border border-slate-200">
+          <div *ngFor="let item of itensCestaVip; let i = index" class="flex gap-4 items-center border-b border-slate-100 pb-3">
+            <select [(ngModel)]="item.ticker" class="w-1/2 border border-slate-300 rounded-md p-3 text-slate-700 font-medium"><option value="" disabled selected>Selecione um Ativo</option><option *ngFor="let ativo of listaAtivos" [value]="ativo.ticker">{{ ativo.ticker }} - {{ ativo.nomePregao }}</option></select>
+            <div class="w-1/3 flex items-center gap-2"><input type="number" [(ngModel)]="item.percentual" class="w-full border border-slate-300 rounded-md p-3 text-right shadow-inner text-slate-900"><span class="text-slate-500 font-bold">%</span></div>
+            <button (click)="removerAtivoVip(i)" class="text-red-500 hover:bg-red-50 p-2 rounded-full transition-colors">🗑️</button>
+          </div>
+          <button (click)="adicionarAtivoVip()" class="text-sm font-semibold text-blue-600 hover:text-blue-800 flex items-center gap-1.5 mt-2"><span class="bg-blue-100 p-1 rounded-full px-2">+</span> Adicionar ativo na carteira</button>
+        </div>
+      </div>
+      <div class="bg-white p-6 flex flex-col gap-3 border-t border-slate-200">
+        <div class="flex justify-between items-center">
+            <div class="flex items-center gap-2"><span class="text-sm text-slate-500 font-semibold">Alocação total:</span><span [class.text-green-600]="calcularTotalVip() === 100" [class.text-red-600]="calcularTotalVip() !== 100" class="font-extrabold text-2xl">{{ calcularTotalVip() }}%</span></div>
+            <div class="flex gap-3">
+               <button (click)="fecharModalVip()" class="px-6 py-3 text-slate-600 font-bold hover:bg-slate-100 rounded-lg transition-colors">Cancelar</button>
+               <button (click)="salvarCestaVip()" 
+                       [disabled]="calcularTotalVip() !== 100 || itensCestaVip.length < 5 || temPesoAbaixoMinimoVip() || temAtivoVazioVip()"
+                       class="bg-[#EC7000] hover:bg-[#E06000] text-white font-bold py-3 px-8 rounded-lg shadow-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed">✅ Salvar Cesta VIP</button>
+            </div>
+        </div>
+        <div class="flex justify-end text-xs font-bold text-red-500 text-right">
+           <span *ngIf="calcularTotalVip() !== 100">A soma deve ser 100%. </span>
+           <span *ngIf="itensCestaVip.length < 5" class="ml-2">Mínimo de 5 ativos. </span>
+           <span *ngIf="temPesoAbaixoMinimoVip()" class="ml-2">O peso mínimo é 5%.</span>
+           <span *ngIf="temAtivoVazioVip()" class="ml-2">Preencha todos os ativos.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

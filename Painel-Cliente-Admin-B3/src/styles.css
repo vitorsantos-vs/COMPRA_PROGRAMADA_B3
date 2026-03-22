@@ -1,0 +1,94 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* --- Variáveis de Tema --- */
+:root {
+  --bg-main: #f1f5f9;
+  --bg-card: #ffffff;
+  --text-main: #0f172a;
+  --border-color: #e2e8f0;
+}
+
+body.dark-theme {
+  --bg-main: #121212;
+  --bg-card: #1e1e1e;
+  --text-main: #f8fafc;
+  --border-color: #334155;
+}
+
+/* --- Aplicação das Cores --- */
+body {
+  background-color: var(--bg-main) !important;
+  color: var(--text-main) !important;
+  transition: all 0.3s ease;
+}
+
+body.dark-theme aside, 
+body.dark-theme section, 
+body.dark-theme .bg-white {
+  background-color: var(--bg-card) !important;
+  border-color: var(--border-color) !important;
+  color: var(--text-main) !important;
+}
+
+body.dark-theme h2, body.dark-theme h3, body.dark-theme label {
+  color: #ffffff !important;
+}
+
+/* --- Toggle Switch Customizado (Igual ao seu print) --- */
+.switch-container {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 50px;
+  height: 26px;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background-color: #ccc;
+  transition: .4s;
+  border-radius: 34px;
+}
+
+.slider:before {
+  position: absolute;
+  content: "";
+  height: 20px;
+  width: 20px;
+  left: 3px;
+  bottom: 3px;
+  background-color: white;
+  transition: .4s;
+  border-radius: 50%;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+input:checked + .slider {
+  background-color: #4ade80; /* Verde igual ao seu print */
+}
+
+input:checked + .slider:before {
+  transform: translateX(24px);
+}
+
+.switch-label {
+  font-size: 12px;
+  font-weight: bold;
+  text-transform: uppercase;
+  color: white;
+}
