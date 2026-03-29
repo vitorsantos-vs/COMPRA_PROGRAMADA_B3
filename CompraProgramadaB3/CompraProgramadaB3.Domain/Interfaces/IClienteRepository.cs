@@ -35,5 +35,9 @@ namespace CompraProgramadaB3.Domain.Interfaces
         // --- NOVOS MÉTODOS DE AUTENTICAÇÃO ---
         Task CadastrarLoginAsync(string cpf, string senhaHash, string perfil, long? clienteId);
         Task<UsuarioLogin> ObterLoginPorCpfAsync(string cpf);
+
+        // --- NOVOS MÉTODOS DE CONTA CORRENTE (CAIXA) ---
+        Task<ContaCorrente> ObterContaCorrenteAsync(long clienteId);
+        Task AtualizarSaldoContaCorrenteAsync(long clienteId, decimal novoSaldo);
     }
 }

@@ -72,22 +72,32 @@
       </div>
 
       <div *ngIf="abaAtual === 'CARTEIRA'" class="animate-fade-in">
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+        
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-10">
           
-          <div class="rounded-2xl p-6 shadow-lg border-l-8 border-[#EC7000] transition-colors"
-               [class.bg-white]="!isDarkMode" [class.bg-slate-800]="isDarkMode">
+          <div class="rounded-2xl p-6 shadow-md transition-colors" [class.bg-white]="!isDarkMode" [class.bg-slate-800]="isDarkMode">
             <p class="text-sm font-bold uppercase tracking-widest mb-2" [class.text-slate-400]="!isDarkMode" [class.text-slate-500]="isDarkMode">Patrimônio Investido</p>
-            <h3 class="text-4xl font-extrabold text-[#EC7000]">{{ patrimonioTotal | currency:'BRL' }}</h3>
+            <h3 class="text-2xl font-bold text-slate-500">{{ patrimonioTotal | currency:'BRL' }}</h3>
           </div>
 
-          <div class="rounded-2xl p-6 shadow-md transition-colors"
-               [class.bg-white]="!isDarkMode" [class.bg-slate-800]="isDarkMode">
-            <p class="text-sm font-bold uppercase tracking-widest mb-2" [class.text-slate-400]="!isDarkMode" [class.text-slate-500]="isDarkMode">Aporte Mensal Motor</p>
-            <h3 class="text-2xl font-bold" [class.text-slate-800]="!isDarkMode" [class.text-white]="isDarkMode">{{ dadosCarteira.aporteMensal | currency:'BRL' }}</h3>
+          <div class="rounded-2xl p-6 shadow-lg border-l-8 border-[#EC7000] transition-colors" [class.bg-white]="!isDarkMode" [class.bg-slate-800]="isDarkMode">
+            <p class="text-sm font-bold uppercase tracking-widest mb-2" [class.text-slate-400]="!isDarkMode" [class.text-slate-500]="isDarkMode">Saldo a Mercado</p>
+            <h3 class="text-3xl font-extrabold text-[#EC7000]">{{ valorAtualTotal | currency:'BRL' }}</h3>
           </div>
 
-          <div class="rounded-2xl p-6 shadow-md flex flex-col justify-center items-start transition-colors"
-               [class.bg-white]="!isDarkMode" [class.bg-slate-800]="isDarkMode">
+          <div class="rounded-2xl p-6 shadow-md transition-colors" [class.bg-white]="!isDarkMode" [class.bg-slate-800]="isDarkMode">
+            <p class="text-sm font-bold uppercase tracking-widest mb-2" [class.text-slate-400]="!isDarkMode" [class.text-slate-500]="isDarkMode">Rentabilidade Total</p>
+            <div class="flex items-center gap-2">
+              <h3 class="text-2xl font-extrabold" [class.text-green-600]="lucroPrejuizoTotal >= 0" [class.text-red-500]="lucroPrejuizoTotal < 0">
+                {{ lucroPrejuizoTotal >= 0 ? '+' : '' }}{{ lucroPrejuizoTotal | currency:'BRL' }}
+              </h3>
+              <span class="text-xs font-bold px-2 py-1 rounded-full text-white" [class.bg-green-500]="rentabilidadePercentual >= 0" [class.bg-red-500]="rentabilidadePercentual < 0">
+                 {{ rentabilidadePercentual > 0 ? '+' : '' }}{{ rentabilidadePercentual | number:'1.2-2' }}%
+              </span>
+            </div>
+          </div>
+
+          <div class="rounded-2xl p-6 shadow-md flex flex-col justify-center items-start transition-colors" [class.bg-white]="!isDarkMode" [class.bg-slate-800]="isDarkMode">
             <p class="text-sm font-bold uppercase tracking-widest mb-2" [class.text-slate-400]="!isDarkMode" [class.text-slate-500]="isDarkMode">Estratégia Ativa</p>
             <span [class]="dadosCarteira.estrategia === 'PERSONALIZADA' ? 'bg-[#002D5A] text-white' : 'bg-slate-200 text-slate-700'" 
                   class="px-4 py-2 rounded-lg text-sm font-black tracking-widest shadow-inner">
@@ -96,8 +106,7 @@
           </div>
         </div>
 
-        <div class="rounded-2xl shadow-xl overflow-hidden transition-colors"
-             [class.bg-white]="!isDarkMode" [class.bg-slate-800]="isDarkMode">
+        <div class="rounded-2xl shadow-xl overflow-hidden transition-colors" [class.bg-white]="!isDarkMode" [class.bg-slate-800]="isDarkMode">
           <div class="p-6 border-b flex justify-between items-center" [class.border-slate-100]="!isDarkMode" [class.border-slate-700]="isDarkMode">
             <h3 class="text-xl font-bold" [class.text-slate-800]="!isDarkMode" [class.text-white]="isDarkMode">Meus Ativos na B3</h3>
             <div class="flex gap-3">
@@ -114,7 +123,9 @@
                   <th class="py-5 px-6">Ativo</th>
                   <th class="py-5 px-6 text-right">Quantidade</th>
                   <th class="py-5 px-6 text-right">Preço Médio</th>
-                  <th class="py-5 px-6 text-right">Total Posicionado</th>
+                  <th class="py-5 px-6 text-right">Cotação Atual</th>
+                  <th class="py-5 px-6 text-right">Saldo Atual</th>
+                  <th class="py-5 px-6 text-right">P/L (Lucro/Prej.)</th>
                   <th class="py-5 px-6 text-center">Ação</th>
                 </tr>
               </thead>
@@ -126,12 +137,20 @@
                   <td class="py-5 px-6 text-right font-medium" [class.text-slate-700]="!isDarkMode" [class.text-slate-300]="isDarkMode">
                     {{ ativo.quantidade || ativo.Quantidade }}
                   </td>
-                  <td class="py-5 px-6 text-right text-sm font-mono" [class.text-slate-500]="!isDarkMode" [class.text-slate-400]="isDarkMode">
+                  <td class="py-5 px-6 text-right text-sm font-mono text-slate-500">
                     {{ (ativo.precoMedio || ativo.PrecoMedio) | currency:'BRL' }}
                   </td>
-                  <td class="py-5 px-6 text-right font-bold text-green-600 dark:text-green-400">
-                    {{ (ativo.totalInvestido || ativo.TotalInvestido) | currency:'BRL' }}
+                  
+                  <td class="py-5 px-6 text-right text-sm font-mono font-bold" [class.text-slate-800]="!isDarkMode" [class.text-slate-200]="isDarkMode">
+                    {{ (ativo.cotacaoAtual || ativo.CotacaoAtual) | currency:'BRL' }}
                   </td>
+                  <td class="py-5 px-6 text-right font-bold" [class.text-[#002D5A]]="!isDarkMode" [class.text-blue-300]="isDarkMode">
+                    {{ (ativo.valorAtual || ativo.ValorAtual) | currency:'BRL' }}
+                  </td>
+                  <td class="py-5 px-6 text-right font-extrabold" [class.text-green-600]="(ativo.lucroPrejuizo || ativo.LucroPrejuizo) >= 0" [class.text-red-500]="(ativo.lucroPrejuizo || ativo.LucroPrejuizo) < 0">
+                    {{ (ativo.lucroPrejuizo || ativo.LucroPrejuizo) >= 0 ? '+' : '' }}{{ (ativo.lucroPrejuizo || ativo.LucroPrejuizo) | currency:'BRL' }}
+                  </td>
+
                   <td class="py-5 px-6 text-center">
                      <button (click)="venderAtivo(ativo)" class="text-xs font-bold text-red-500 hover:bg-red-50 dark:hover:bg-slate-700 px-3 py-1.5 rounded-md transition-colors">
                        Vender
@@ -140,7 +159,7 @@
                 </tr>
 
                 <tr *ngIf="!dadosCarteira.ativos || dadosCarteira.ativos.length === 0">
-                  <td colspan="5" class="py-12 text-center">
+                  <td colspan="7" class="py-12 text-center">
                     <span class="text-4xl block mb-3 opacity-50">🛒</span>
                     <p class="font-bold" [class.text-slate-500]="!isDarkMode" [class.text-slate-400]="isDarkMode">Sua carteira ainda está vazia.</p>
                     <p class="text-sm opacity-70 mt-1" [class.text-slate-500]="!isDarkMode" [class.text-slate-400]="isDarkMode">Aguarde a próxima execução do Motor de Compras.</p>

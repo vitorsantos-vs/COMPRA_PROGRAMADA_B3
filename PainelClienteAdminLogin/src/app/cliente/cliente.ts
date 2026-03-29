@@ -18,9 +18,15 @@ export class Cliente implements OnInit {
   abaAtual: 'CARTEIRA' | 'VIP' | 'EXTRATO' = 'CARTEIRA';
 
   dadosCarteira: any = null;
-  patrimonioTotal: number = 0;
+  
+  // --- VARIÁVEIS FINANCEIRAS NOVAS ---
+  patrimonioTotal: number = 0; // Valor original que ele investiu
+  valorAtualTotal: number = 0; // Valor a mercado hoje
+  lucroPrejuizoTotal: number = 0;
+  rentabilidadePercentual: number = 0;
+
   extratoHistorico: any[] = [];
-  listaAtivos: any[] = []; // Guarda a lista oficial da B3
+  listaAtivos: any[] = []; 
 
   itensCestaVip: any[] = [
     { ticker: '', percentual: 20 },
@@ -43,7 +49,7 @@ export class Cliente implements OnInit {
 
     this.carregarDashboard(clienteId);
     this.carregarExtrato(clienteId);
-    this.carregarAtivosB3(); // Busca as opções de Dropdown
+    this.carregarAtivosB3(); 
   }
 
   toggleDarkMode(): void {
@@ -72,7 +78,6 @@ export class Cliente implements OnInit {
         this.calcularPatrimonio(res.ativos || []);
         
         if (res.estrategia === 'PERSONALIZADA') {
-           // O carregamento da cesta personalizada ainda vai buscar da rota que lista, que veremos se existe
            this.carregarMinhaCestaVip(id);
         } else {
            this.carregando = false;
@@ -87,19 +92,26 @@ export class Cliente implements OnInit {
 
   carregarExtrato(id: string): void {
     this.http.get(`https://localhost:7115/api/Cliente/${id}/extrato`).subscribe({
-      next: (res: any) => {
-        this.extratoHistorico = res || [];
-      },
+      next: (res: any) => { this.extratoHistorico = res || []; },
       error: () => { /* silencioso */ }
     });
   }
 
   calcularPatrimonio(ativos: any[]): void {
-    this.patrimonioTotal = ativos.reduce((total, ativo) => total + (ativo.totalInvestido || 0), 0);
+    // Calcula as métricas globais de rentabilidade
+    this.patrimonioTotal = ativos.reduce((total, ativo) => total + (ativo.totalInvestido || ativo.TotalInvestido || 0), 0);
+    this.valorAtualTotal = ativos.reduce((total, ativo) => total + (ativo.valorAtual || ativo.ValorAtual || 0), 0);
+    
+    this.lucroPrejuizoTotal = this.valorAtualTotal - this.patrimonioTotal;
+    
+    if (this.patrimonioTotal > 0) {
+      this.rentabilidadePercentual = (this.lucroPrejuizoTotal / this.patrimonioTotal) * 100;
+    } else {
+      this.rentabilidadePercentual = 0;
+    }
   }
 
   carregarMinhaCestaVip(id: string): void {
-    // Como você mencionou que o AdminController usa `cesta-vip/{id}`, alterei aqui também para evitar outro 404!
     this.http.get(`https://localhost:7115/api/Admin/cesta-vip/${id}`).subscribe({
       next: (res: any) => {
         if (res && res.length > 0) {
@@ -107,9 +119,7 @@ export class Cliente implements OnInit {
         }
         this.carregando = false;
       },
-      error: () => {
-        this.carregando = false;
-      }
+      error: () => { this.carregando = false; }
     });
   }
 
@@ -129,8 +139,6 @@ export class Cliente implements OnInit {
     const clienteId = localStorage.getItem('clienteLogadoId');
     this.carregando = true;
 
-    // --- CORREÇÃO DO ENDPOINT DE SALVAMENTO PARA O VIP ---
-    // Estruturando o payload para bater com o SalvarCestaVipRequest do AdminController
     const payload = {
         clienteId: parseInt(clienteId!, 10),
         itens: this.itensCestaVip

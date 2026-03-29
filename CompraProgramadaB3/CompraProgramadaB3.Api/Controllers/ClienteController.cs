@@ -14,15 +14,18 @@ namespace CompraProgramadaB3.Api.Controllers
         private readonly IClienteRepository _clienteRepo;
         private readonly IContaCorrenteRepository _contaCorrenteRepo;
         private readonly ICustodiaRepository _custodiaRepo;
+        private readonly ICotacaoB3Service _cotacaoService; // ADICIONADO
 
         public ClienteController(
             IClienteRepository clienteRepo,
             IContaCorrenteRepository contaCorrenteRepo,
-            ICustodiaRepository custodiaRepo)
+            ICustodiaRepository custodiaRepo,
+            ICotacaoB3Service cotacaoService) // ADICIONADO
         {
             _clienteRepo = clienteRepo;
             _contaCorrenteRepo = contaCorrenteRepo;
             _custodiaRepo = custodiaRepo;
+            _cotacaoService = cotacaoService; // ADICIONADO
         }
 
         public record AdesaoRequest(string Nome, string Cpf, string Email, decimal ValorMensal, decimal SaldoInicial, string TipoCesta);
@@ -43,7 +46,6 @@ namespace CompraProgramadaB3.Api.Controllers
             var numeroConta = $"FILHOTE-{clienteId.ToString().PadLeft(4, '0')}";
             await _clienteRepo.CriarContaGraficaAsync(clienteId, numeroConta, "FILHOTE");
 
-            // CORRIGIDO: Comentado para evitar o erro "Table 'ContaCorrente' doesn't exist". 
             if (request.SaldoInicial > 0)
             {
                 // await _contaCorrenteRepo.AtualizarSaldoAsync(clienteId, request.SaldoInicial);
@@ -55,7 +57,6 @@ namespace CompraProgramadaB3.Api.Controllers
         [HttpPost("{clienteId}/movimentar-saldo")]
         public async Task<IActionResult> MovimentarSaldo(long clienteId, [FromQuery] decimal valor)
         {
-            // Blindado para não quebrar
             return Ok(new { Mensagem = "Funcionalidade de saldo isolada temporariamente para evitar falha no banco." });
         }
 
@@ -64,15 +65,12 @@ namespace CompraProgramadaB3.Api.Controllers
         {
             try
             {
-                // 1. Busca os dados base do cliente para exibir no Dashboard
                 var todosClientes = await _clienteRepo.ObterClientesAtivosAsync();
                 var clienteAtual = todosClientes.FirstOrDefault(c => c.Id == clienteId);
 
-                // 2. Busca a conta filhote
                 var contaFilhote = await _clienteRepo.ObterContaFilhoteAsync(clienteId);
                 if (contaFilhote == null) return NotFound(new { Erro = "Cliente não encontrado ou sem conta ativa." });
 
-                // 3. Busca as ações da custódia
                 var custodias = await _custodiaRepo.ObterCustodiaFilhoteAsync(contaFilhote.Id);
 
                 return Ok(new
@@ -81,14 +79,28 @@ namespace CompraProgramadaB3.Api.Controllers
                     NomeCliente = clienteAtual?.Nome ?? "Investidor",
                     Estrategia = clienteAtual?.TipoCesta ?? "PADRAO",
                     AporteMensal = clienteAtual?.ValorMensal ?? 0,
-                    SaldoContaCorrente = 0, // Zerado propositalmente para não quebrar a tela
-                    Ativos = custodias.Select(c => new
+                    SaldoContaCorrente = 0,
+                    Ativos = custodias.Select(c =>
                     {
-                        Ticker = c.Ticker,
-                        Quantidade = c.Quantidade,
-                        PrecoMedio = c.PrecoMedio,
-                        TotalInvestido = c.Quantidade * c.PrecoMedio,
-                        DataUltimaCompra = c.DataUltimaAtualizacao
+                        // BUSCA O PREÇO NO ARQUIVO B3 MOCKADO
+                        var cotacaoAtual = _cotacaoService.ObterPrecoFechamento("cotacoes", c.Ticker);
+                        if (cotacaoAtual <= 0) cotacaoAtual = c.PrecoMedio; // Fallback de segurança
+
+                        var valorAtual = c.Quantidade * cotacaoAtual;
+                        var valorInvestido = c.Quantidade * c.PrecoMedio;
+                        var pl = valorAtual - valorInvestido;
+
+                        return new
+                        {
+                            Ticker = c.Ticker,
+                            Quantidade = c.Quantidade,
+                            PrecoMedio = c.PrecoMedio,
+                            CotacaoAtual = cotacaoAtual,
+                            TotalInvestido = valorInvestido,
+                            ValorAtual = valorAtual,
+                            LucroPrejuizo = pl,
+                            DataUltimaCompra = c.DataUltimaAtualizacao
+                        };
                     })
                 });
             }

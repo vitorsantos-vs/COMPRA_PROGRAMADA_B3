@@ -35,5 +35,26 @@ namespace CompraProgramadaB3.Infrastructure.Repositorios
                           VALUES (@OrdemCompraId, @CustodiaFilhoteId, @Ticker, @Quantidade, @PrecoUnitario, @DataDistribuicao);";
             await connection.ExecuteAsync(query, distribuicao);
         }
+
+        public async Task<IEnumerable<OperacaoVenda>> ObterVendasMensaisAsync(long clienteId, int ano, int mes)
+        {
+            using var connection = new MySqlConnection(_connectionString);
+
+            var sql = @"
+                SELECT 
+                    d.Ticker,
+                    ABS(d.Quantidade) as QuantidadeVendida,
+                    d.PrecoUnitario as PrecoVenda,
+                    c.PrecoMedio as PrecoMedioCompra
+                FROM Distribuicoes d
+                INNER JOIN Custodias c ON d.CustodiaFilhoteId = c.Id
+                INNER JOIN ContasGraficas cg ON c.ContaGraficaId = cg.Id
+                WHERE cg.ClienteId = @ClienteId 
+                  AND d.Quantidade < 0 
+                  AND YEAR(d.DataDistribuicao) = @Ano 
+                  AND MONTH(d.DataDistribuicao) = @Mes;";
+
+            return await connection.QueryAsync<OperacaoVenda>(sql, new { ClienteId = clienteId, Ano = ano, Mes = mes });
+        }
     }
 }

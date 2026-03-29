@@ -1,6 +1,7 @@
 ﻿using CompraProgramadaB3.Application.Servicos;
 using CompraProgramadaB3.Domain.Entidades;
 using CompraProgramadaB3.Domain.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Linq;
@@ -10,6 +11,7 @@ namespace CompraProgramadaB3.Api.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    [Authorize]
     public class MotorController : ControllerBase
     {
         private readonly IMotorCompraService _motorCompraService;
@@ -107,12 +109,10 @@ namespace CompraProgramadaB3.Api.Controllers
         {
             try
             {
-                var clientes = await _clienteRepo.ObterClientesAtivosAsync();
-                var cliente = clientes.FirstOrDefault(c => c.Id == clienteId);
+                // Chamamos o Motor para fazer a mágica matemática e curar o banco
+                await _motorCompraService.RebalancearCarteiraAsync(clienteId);
 
-                if (cliente == null) return NotFound(new { Erro = "Cliente não encontrado." });
-
-                return Ok(new { Mensagem = $"Análise de rebalanceamento da estratégia {cliente.TipoCesta} concluída. Os ajustes de peso (compra/venda) serão processados pela mesa de operações." });
+                return Ok(new { Mensagem = "Rebalanceamento concluído! Seu banco de dados foi curado e a carteira está 100% alinhada com a estratégia." });
             }
             catch (Exception ex)
             {

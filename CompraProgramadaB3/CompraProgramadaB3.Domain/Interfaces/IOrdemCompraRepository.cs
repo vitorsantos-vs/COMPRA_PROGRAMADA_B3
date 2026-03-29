@@ -6,5 +6,6 @@ namespace CompraProgramadaB3.Domain.Interfaces
     {
         Task<long> RegistrarOrdemCompraAsync(OrdemCompra ordem);
         Task RegistrarDistribuicaoAsync(Distribuicao distribuicao);
+        Task<IEnumerable<OperacaoVenda>> ObterVendasMensaisAsync(long clienteId, int ano, int mes);
     }
 }

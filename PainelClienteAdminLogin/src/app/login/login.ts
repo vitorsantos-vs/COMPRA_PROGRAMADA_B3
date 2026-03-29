@@ -59,6 +59,13 @@ export class Login implements OnInit {
       next: (res: any) => {
         this.carregandoAuth = false;
         
+        // --- A MÁGICA ACONTECE AQUI! GUARDA O CRACHÁ NO BOLSO ---
+        const token = res.token || res.Token; 
+        if (token) {
+          localStorage.setItem('token', token);
+        }
+        // --------------------------------------------------------
+        
         if (res.perfil === 'GESTOR' || res.Perfil === 'GESTOR') {
           this.router.navigate(['/admin']); 
         } else {

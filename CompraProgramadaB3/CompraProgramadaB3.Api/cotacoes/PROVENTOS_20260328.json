@@ -1,0 +1,12 @@
+[
+  {
+    "Ticker": "PETR4",
+    "ValorPorCota": 1.50,
+    "Tipo": "DIVIDENDO"
+  },
+  {
+    "Ticker": "ITSA4",
+    "ValorPorCota": 0.25,
+    "Tipo": "JCP"
+  }
+]

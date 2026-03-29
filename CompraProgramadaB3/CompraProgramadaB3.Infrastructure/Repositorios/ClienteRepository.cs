@@ -132,5 +132,30 @@ namespace CompraProgramadaB3.Infrastructure.Repositorios
             var query = "SELECT * FROM UsuariosLogin WHERE Cpf = @Cpf LIMIT 1;";
             return await connection.QueryFirstOrDefaultAsync<UsuarioLogin>(query, new { Cpf = cpf });
         }
+
+        // ==========================================
+        // --- NOVOS MÉTODOS DE CONTA CORRENTE ---
+        // ==========================================
+
+        public async Task<ContaCorrente> ObterContaCorrenteAsync(long clienteId)
+        {
+            using var connection = new MySqlConnection(_connectionString);
+            var query = "SELECT * FROM ContasCorrentes WHERE ClienteId = @ClienteId LIMIT 1;";
+            return await connection.QueryFirstOrDefaultAsync<ContaCorrente>(query, new { ClienteId = clienteId });
+        }
+
+        public async Task AtualizarSaldoContaCorrenteAsync(long clienteId, decimal novoSaldo)
+        {
+            using var connection = new MySqlConnection(_connectionString);
+
+            // UPSERT INTELIGENTE: Se a conta não existir, ele faz o INSERT. Se já existir (pela restrição UNIQUE do ClienteId), faz o UPDATE!
+            var query = @"
+                INSERT INTO ContasCorrentes (ClienteId, Saldo, DataUltimaAtualizacao) 
+                VALUES (@ClienteId, @Saldo, NOW()) 
+                ON DUPLICATE KEY UPDATE 
+                Saldo = @Saldo, DataUltimaAtualizacao = NOW();";
+
+            await connection.ExecuteAsync(query, new { ClienteId = clienteId, Saldo = novoSaldo });
+        }
     }
 }
