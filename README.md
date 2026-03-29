@@ -43,7 +43,7 @@ O projeto está 100% containerizado. Certifique-se de ter o **Docker** instalado
 
 1. **Clone o repositório:**
 ```bash
-git clone [https://github.com/vitorsantos-vs/COMPRA_PROGRAMADA_B3.git](https://github.com/vitorsantos-vs/COMPRA_PROGRAMADA_B3.git)
+git clone https://github.com/vitorsantos-vs/COMPRA_PROGRAMADA_B3.git
 cd COMPRA_PROGRAMADA_B3
 ```
 
@@ -101,3 +101,5 @@ graph TD
 2. **Rebalancear:** Clique no botão de rebalanceamento para simular as compras automáticas.
 3. **Venda:** Realize uma venda acima de R$ 20.000,00.
 4. **DARF:** Consulte o endpoint de Imposto de Renda no Swagger e veja o cálculo do imposto devido.
+
+### Link do Projeto https://github.com/gcamarao/teste_itau_v2
